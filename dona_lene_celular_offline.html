@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#6f3e2a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Dona Lene e o Ataque de Farinha — Celular</title>
+<style>
+:root{
+  --brown:#4b2f24;
+  --cream:#fff4d7;
+  --red:#bd2e32;
+  --yellow:#f1c95b;
+  --green:#2c7657;
+}
+*{
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+html,body{
+  margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:#4b2f24;
+  font-family:Verdana,Arial,sans-serif;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+}
+button{font:inherit}
+#app{
+  position:fixed;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:
+    max(4px,env(safe-area-inset-top))
+    max(4px,env(safe-area-inset-right))
+    max(4px,env(safe-area-inset-bottom))
+    max(4px,env(safe-area-inset-left));
+  background:
+    radial-gradient(circle at 50% 10%,#f7e3b5 0 12%,transparent 42%),
+    linear-gradient(#b98051,#5b3629);
+}
+#phoneGame{
+  position:relative;
+  width:min(100vw,540px);
+  height:min(100dvh,960px);
+  max-height:100%;
+  overflow:hidden;
+  background:#d9edf3;
+  border:3px solid #311f19;
+  border-radius:18px;
+  box-shadow:0 12px 45px rgba(0,0,0,.45);
+}
+canvas{
+  display:block;
+  width:100%;
+  height:100%;
+}
+#hud{
+  position:absolute;
+  left:10px;
+  right:10px;
+  top:calc(8px + env(safe-area-inset-top));
+  z-index:3;
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  pointer-events:none;
+}
+.badge{
+  background:rgba(255,248,222,.94);
+  border:2px solid var(--brown);
+  border-radius:13px;
+  padding:7px 10px;
+  color:var(--brown);
+  font-weight:900;
+  font-size:clamp(12px,3.5vw,18px);
+  box-shadow:0 3px 0 rgba(75,47,36,.25);
+}
+#speedText{
+  display:block;
+  margin-top:2px;
+  color:#a62c2c;
+  font-size:.65em;
+}
+#pauseBtn,#fullBtn{
+  position:absolute;
+  z-index:5;
+  top:calc(67px + env(safe-area-inset-top));
+  width:42px;
+  height:42px;
+  padding:0;
+  border:2px solid var(--brown);
+  border-radius:50%;
+  color:var(--brown);
+  background:rgba(255,248,222,.92);
+  box-shadow:0 3px 0 rgba(75,47,36,.3);
+  font-weight:900;
+}
+#pauseBtn{right:10px}
+#fullBtn{right:60px}
+#controls{
+  position:absolute;
+  z-index:4;
+  left:0;
+  right:0;
+  bottom:0;
+  height:190px;
+  padding:18px 14px calc(14px + env(safe-area-inset-bottom));
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:
+    linear-gradient(rgba(64,37,28,.06),rgba(64,37,28,.9) 22%,#3e281f);
+  pointer-events:none;
+}
+.controlGroup{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+  pointer-events:auto;
+}
+.touchBtn{
+  width:clamp(66px,19vw,92px);
+  height:clamp(66px,19vw,92px);
+  border:3px solid #2d1d18;
+  border-radius:24px;
+  background:linear-gradient(#fff8dd,#e9c46b);
+  color:#3d281f;
+  font-size:clamp(25px,8vw,40px);
+  font-weight:900;
+  box-shadow:0 7px 0 #2d1d18,0 10px 20px rgba(0,0,0,.28);
+}
+.touchBtn.action{
+  width:clamp(76px,22vw,106px);
+}
+.touchBtn:active,.touchBtn.active{
+  transform:translateY(5px);
+  box-shadow:0 2px 0 #2d1d18;
+  background:linear-gradient(#ffe793,#e9a83e);
+}
+#overlay{
+  position:absolute;
+  z-index:10;
+  inset:0;
+  display:grid;
+  place-items:center;
+  padding:20px;
+  background:linear-gradient(rgba(255,247,220,.22),rgba(49,27,20,.78));
+}
+#card{
+  width:min(94%,460px);
+  max-height:88%;
+  overflow:auto;
+  text-align:center;
+  color:var(--brown);
+  background:rgba(255,248,226,.97);
+  border:4px solid var(--brown);
+  border-radius:25px;
+  padding:24px 18px;
+  box-shadow:0 10px 0 rgba(54,31,23,.35),0 20px 50px rgba(0,0,0,.35);
+}
+h1{
+  margin:0 0 10px;
+  color:var(--red);
+  font-size:clamp(28px,9vw,49px);
+  line-height:.98;
+  text-shadow:0 3px #ffd876;
+}
+#subtitle{
+  margin:10px auto 14px;
+  max-width:390px;
+  font-size:clamp(13px,4vw,18px);
+  line-height:1.38;
+}
+#message{
+  margin:8px 0 13px;
+  color:#a5282d;
+  font-size:clamp(17px,5vw,24px);
+  font-weight:900;
+  line-height:1.25;
+}
+.controlInfo{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin:13px 0 18px;
+}
+.info{
+  padding:8px;
+  border:2px solid #7a513a;
+  border-radius:11px;
+  background:#f4dfac;
+  font-size:clamp(11px,3.4vw,15px);
+  font-weight:800;
+}
+#startBtn{
+  min-width:210px;
+  padding:14px 20px;
+  border:4px solid #5e2222;
+  border-radius:999px;
+  background:linear-gradient(#dd4b43,#a51f26);
+  color:#fff8df;
+  font-size:clamp(17px,5vw,23px);
+  font-weight:900;
+  box-shadow:0 6px 0 #5e2222;
+}
+#startBtn:active{transform:translateY(4px);box-shadow:0 2px 0 #5e2222}
+#pauseLayer{
+  position:absolute;
+  z-index:9;
+  inset:0;
+  display:none;
+  place-items:center;
+  background:rgba(45,27,21,.58);
+  color:white;
+  font-size:32px;
+  font-weight:900;
+  text-shadow:0 3px #3d251c;
+}
+#rotate{
+  position:fixed;
+  z-index:50;
+  inset:0;
+  display:none;
+  place-items:center;
+  padding:28px;
+  text-align:center;
+  background:#4b2f24;
+  color:#fff3ce;
+  font-size:22px;
+  font-weight:900;
+}
+@media (orientation:landscape) and (max-height:600px){
+  #rotate{display:grid}
+}
+@media (min-width:700px){
+  #phoneGame{border-width:5px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <main id="phoneGame" aria-label="Dona Lene e o Ataque de Farinha para celular">
+    <canvas id="game" width="540" height="960"></canvas>
+
+    <div id="hud">
+      <div class="badge">Pontos: <span id="score">0</span>
+        <span id="speedText">Velocidade: 100%</span>
+      </div>
+      <div class="badge">Recorde: <span id="record">0</span></div>
+    </div>
+
+    <button id="fullBtn" aria-label="Tela cheia">⛶</button>
+    <button id="pauseBtn" aria-label="Pausar">Ⅱ</button>
+
+    <div id="controls">
+      <div class="controlGroup">
+        <button class="touchBtn" data-action="left" aria-label="Andar para trás">◀</button>
+        <button class="touchBtn" data-action="right" aria-label="Andar para frente">▶</button>
+      </div>
+      <div class="controlGroup">
+        <button class="touchBtn action" data-action="crouch" aria-label="Abaixar">▼</button>
+        <button class="touchBtn action" data-action="jump" aria-label="Pular">▲</button>
+      </div>
+    </div>
+
+    <div id="pauseLayer">PAUSADO</div>
+
+    <div id="overlay">
+      <section id="card">
+        <h1>Dona Lene e o<br>Ataque de Farinha</h1>
+        <p id="subtitle">Versão para celular. Dona Lene lança pacotes em três alturas pelo corredor do supermercado. Desvie e marque pontos enquanto os arremessos ficam mais rápidos.</p>
+        <div class="controlInfo">
+          <div class="info">◀ ▶ caminhar</div>
+          <div class="info">▲ salto</div>
+          <div class="info">▼ agachar</div>
+          <div class="info">Ⅱ pausar</div>
+        </div>
+        <div id="message"></div>
+        <button id="startBtn">Começar o jogo</button>
+      </section>
+    </div>
+  </main>
+</div>
+<div id="rotate">Coloque o celular na posição vertical para jogar.</div>
+
+<script>
+(() => {
+"use strict";
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const overlay = document.getElementById("overlay");
+const startBtn = document.getElementById("startBtn");
+const subtitle = document.getElementById("subtitle");
+const message = document.getElementById("message");
+const scoreEl = document.getElementById("score");
+const recordEl = document.getElementById("record");
+const speedText = document.getElementById("speedText");
+const pauseLayer = document.getElementById("pauseLayer");
+const pauseBtn = document.getElementById("pauseBtn");
+const fullBtn = document.getElementById("fullBtn");
+const phoneGame = document.getElementById("phoneGame");
+
+const W = 540;
+const H = 960;
+const floorY = 735;
+const controlsTop = 770;
+const state = {left:false,right:false,crouch:false};
+
+let mode = "menu";
+let last = 0;
+let score = 0;
+let elapsed = 0;
+let throwTimer = 0;
+let nextThrow = 1550;
+let throwCount = 0;
+let bagSpeed = 250;
+let bags = [];
+let particles = [];
+let popups = [];
+let shake = 0;
+let audioCtx = null;
+let record = Number(localStorage.getItem("donaLeneMobileRecord") || 0);
+recordEl.textContent = record;
+
+const player = {
+  x:130, y:floorY, w:46, standH:92, crouchH:48,
+  vy:0, speed:220, onGround:true, crouching:false,
+  step:0, blink:0
+};
+const lene = {x:455,y:floorY,throwAnim:0,blink:0,angry:0};
+
+const products = [
+  ["ARROZ","#eee1bd"],["CAFÉ","#5c3226"],["LEITE","#e8f5ff"],
+  ["MILHO","#e9bb41"],["MOLHO","#cf6044"],["AÇÚCAR","#fff9e8"]
+];
+
+function rr(x,y,w,h,r,fill,stroke=null,lw=2){
+  ctx.beginPath();
+  ctx.roundRect(x,y,w,h,r);
+  if(fill){ctx.fillStyle=fill;ctx.fill()}
+  if(stroke){ctx.lineWidth=lw;ctx.strokeStyle=stroke;ctx.stroke()}
+}
+
+function vibrate(pattern){
+  if(navigator.vibrate) navigator.vibrate(pattern);
+}
+
+function initAudio(){
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if(audioCtx.state === "suspended") audioCtx.resume();
+}
+function beep(freq,duration,type="sine",volume=.025){
+  if(!audioCtx) return;
+  const osc=audioCtx.createOscillator();
+  const gain=audioCtx.createGain();
+  osc.type=type;
+  osc.frequency.value=freq;
+  gain.gain.setValueAtTime(volume,audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+duration);
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime+duration);
+}
+
+function reset(){
+  score=0; elapsed=0; throwTimer=0; nextThrow=1550; throwCount=0;
+  bagSpeed=250; bags=[]; particles=[]; popups=[]; shake=0;
+  state.left=false; state.right=false; state.crouch=false;
+  player.x=130; player.y=floorY; player.vy=0; player.onGround=true;
+  player.crouching=false; player.step=0;
+  lene.throwAnim=0; lene.angry=0;
+  scoreEl.textContent="0";
+  speedText.textContent="Velocidade: 100%";
+}
+
+function begin(){
+  initAudio();
+  reset();
+  mode="playing";
+  overlay.style.display="none";
+  pauseLayer.style.display="none";
+  startBtn.textContent="Jogar novamente";
+  last=performance.now();
+  beep(390,.08,"square",.035);
+  requestAnimationFrame(loop);
+}
+
+function pause(){
+  if(mode==="playing"){
+    mode="paused";
+    pauseLayer.style.display="grid";
+    pauseBtn.textContent="▶";
+  }else if(mode==="paused"){
+    mode="playing";
+    pauseLayer.style.display="none";
+    pauseBtn.textContent="Ⅱ";
+    last=performance.now();
+    requestAnimationFrame(loop);
+  }
+}
+
+function jump(){
+  if(mode!=="playing") return;
+  if(player.onGround){
+    player.vy=-680;
+    player.onGround=false;
+    player.crouching=false;
+    state.crouch=false;
+    beep(270,.08,"square",.02);
+    vibrate(12);
+  }
+}
+
+function lose(){
+  if(mode!=="playing") return;
+  mode="over";
+  shake=22;
+  flourBurst(player.x,player.y-55,55);
+  beep(100,.42,"sawtooth",.08);
+  vibrate([90,45,140]);
+  if(score>record){
+    record=score;
+    localStorage.setItem("donaLeneMobileRecord",String(record));
+    recordEl.textContent=record;
+  }
+  setTimeout(()=>{
+    message.textContent="Você levou uma pacotada de farinha branca na cara.";
+    subtitle.textContent=`Pontuação: ${score}. Dona Lene ainda tem muitos pacotes!`;
+    startBtn.textContent="Tentar novamente";
+    overlay.style.display="grid";
+    draw();
+  },430);
+}
+
+function chooseType(){
+  const types=["low","middle","high"];
+  let type=types[Math.floor(Math.random()*types.length)];
+  const previous=bags.length ? bags[bags.length-1].type : "";
+  if(type===previous && Math.random()<.62){
+    type=types[(types.indexOf(type)+1+Math.floor(Math.random()*2))%3];
+  }
+  return type;
+}
+
+function spawnBag(){
+  const type=chooseType();
+  throwCount++;
+  bagSpeed=Math.min(520,250+throwCount*9);
+  const centers={low:714,middle:660,high:590};
+  const size=39;
+  bags.push({
+    type,
+    x:lene.x-40,
+    y:centers[type],
+    w:size,
+    h:size*.76,
+    vx:-bagSpeed,
+    rotation:0,
+    spin:(Math.random()-.5)*6,
+    scored:false
+  });
+  lene.throwAnim=1;
+  lene.angry=.7;
+  const pct=Math.round(bagSpeed/250*100);
+  speedText.textContent=`Velocidade: ${pct}%`;
+  nextThrow=Math.max(650,1500-throwCount*22)*(0.88+Math.random()*.25);
+  beep(type==="low"?145:type==="middle"?170:195,.055,"triangle",.018);
+}
+
+function horizontalOverlap(bag){
+  const bagLeft=bag.x-bag.w/2+4;
+  const bagRight=bag.x+bag.w/2-4;
+  const playerLeft=player.x-player.w/2+5;
+  const playerRight=player.x+player.w/2-5;
+  return bagLeft<playerRight && bagRight>playerLeft;
+}
+
+function bagHitsPlayer(bag){
+  if(!horizontalOverlap(bag)) return false;
+
+  // Três regras fixas, sem qualquer aviso durante o arremesso:
+  // baixo: só o salto evita;
+  // médio: salto ou agachamento evitam;
+  // alto: ficar no chão ou agachar evita; saltar causa colisão.
+  if(bag.type==="low") return player.onGround;
+  if(bag.type==="middle") return player.onGround && !player.crouching;
+  if(bag.type==="high") return !player.onGround;
+  return false;
+}
+
+function update(dt){
+  elapsed+=dt;
+  const direction=(state.right?1:0)-(state.left?1:0);
+  player.x+=direction*player.speed*dt;
+  player.x=Math.max(72,Math.min(305,player.x));
+  player.step+=Math.abs(direction)*dt*10;
+  player.crouching=state.crouch && player.onGround;
+
+  player.vy+=1550*dt;
+  player.y+=player.vy*dt;
+  if(player.y>=floorY){
+    player.y=floorY;
+    player.vy=0;
+    player.onGround=true;
+  }
+
+  player.blink-=dt;
+  if(player.blink<-2.2-Math.random()*2) player.blink=.12;
+  lene.blink-=dt;
+  if(lene.blink<-2-Math.random()*2) lene.blink=.13;
+  lene.throwAnim=Math.max(0,lene.throwAnim-dt*3.1);
+  lene.angry=Math.max(0,lene.angry-dt);
+
+  throwTimer+=dt*1000;
+  if(throwTimer>=nextThrow){
+    throwTimer=0;
+    spawnBag();
+  }
+
+  for(let i=bags.length-1;i>=0;i--){
+    const b=bags[i];
+    b.x+=b.vx*dt;
+    b.rotation+=b.spin*dt;
+
+    if(bagHitsPlayer(b)){
+      lose();
+      return;
+    }
+
+    if(!b.scored && b.x+b.w/2<player.x-player.w/2-7){
+      b.scored=true;
+      score++;
+      scoreEl.textContent=score;
+      popups.push({x:player.x,y:player.y-105,text:"+1",life:.75});
+      puff(b.x,b.y,7);
+      beep(570+Math.min(score,25)*7,.05,"square",.018);
+      vibrate(8);
+    }
+    if(b.x<-60) bags.splice(i,1);
+  }
+
+  for(let i=particles.length-1;i>=0;i--){
+    const p=particles[i];
+    p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=190*dt;p.vx*=.985;p.life-=dt;
+    if(p.life<=0) particles.splice(i,1);
+  }
+  for(let i=popups.length-1;i>=0;i--){
+    const f=popups[i];f.y-=48*dt;f.life-=dt;
+    if(f.life<=0) popups.splice(i,1);
+  }
+  shake=Math.max(0,shake-48*dt);
+}
+
+function puff(x,y,count){
+  for(let i=0;i<count;i++){
+    particles.push({
+      x,y,vx:(Math.random()-.5)*90,vy:(Math.random()-.7)*90,
+      r:2+Math.random()*5,life:.3+Math.random()*.4,max:.7
+    });
+  }
+}
+function flourBurst(x,y,count){
+  for(let i=0;i<count;i++){
+    const a=Math.random()*Math.PI*2;
+    const s=60+Math.random()*270;
+    particles.push({
+      x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-80,
+      r:5+Math.random()*15,life:.8+Math.random()*.9,max:1.7
+    });
+  }
+}
+
+function drawBackground(){
+  const sky=ctx.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,"#d9edf3");
+  sky.addColorStop(.53,"#f3e2b8");
+  sky.addColorStop(.54,"#cda06c");
+  sky.addColorStop(1,"#a66e45");
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+
+  ctx.fillStyle="rgba(255,255,232,.7)";
+  ctx.beginPath();ctx.ellipse(270,72,145,24,0,0,Math.PI*2);ctx.fill();
+  rr(158,55,224,29,12,"#fffde8","#8c745e",3);
+
+  rr(85,105,370,55,14,"#2c7657","#4b2f24",4);
+  ctx.fillStyle="#fff6d7";
+  ctx.textAlign="center";
+  ctx.font="900 24px Verdana";
+  ctx.fillText("MERCADINHO DA LENE",270,140);
+
+  drawShelf(340,190,180,360);
+  drawShelf(18,215,85,310);
+
+  ctx.strokeStyle="rgba(87,51,34,.22)";
+  ctx.lineWidth=2;
+  for(let y=floorY;y<controlsTop;y+=32){
+    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();
+  }
+  for(let x=0;x<W;x+=62){
+    ctx.beginPath();ctx.moveTo(x,floorY);ctx.lineTo(x+18,controlsTop);ctx.stroke();
+  }
+  rr(48,704,278,18,9,"#f4d36d","#8c5b31",2);
+
+  ctx.fillStyle="rgba(58,33,24,.18)";
+  ctx.fillRect(0,controlsTop,W,H-controlsTop);
+}
+
+function drawShelf(x,y,w,h){
+  rr(x,y,w,h,7,"#77513b","#38261f",5);
+  ctx.fillStyle="#b77d51";ctx.fillRect(x+9,y+10,w-18,h-20);
+  const rows=4;
+  const rh=(h-20)/rows;
+  let k=0;
+  for(let r=0;r<rows;r++){
+    const sy=y+10+r*rh;
+    ctx.fillStyle="#543a2d";ctx.fillRect(x+6,sy+rh-9,w-12,10);
+    const cols=Math.max(2,Math.floor((w-18)/43));
+    for(let c=0;c<cols;c++){
+      const p=products[k++%products.length];
+      const gap=(w-28)/cols;
+      const px=x+14+c*gap;
+      const pw=Math.min(31,gap-5);
+      rr(px,sy+11,pw,rh-25,4,p[1],"#4b3228",1.5);
+      ctx.save();
+      ctx.translate(px+pw/2,sy+11+(rh-25)/2);
+      ctx.rotate(-Math.PI/2);
+      ctx.fillStyle=(p[1]==="#5c3226")?"#fff5dc":"#4a3026";
+      ctx.font="800 7px Verdana";ctx.textAlign="center";
+      ctx.fillText(p[0],0,2);
+      ctx.restore();
+    }
+  }
+}
+
+function drawPlayer(){
+  const moving=state.left||state.right;
+  const bob=player.onGround&&moving?Math.sin(player.step)*2:0;
+  const crouch=player.crouching;
+  ctx.save();
+  ctx.translate(player.x,player.y+bob);
+
+  ctx.fillStyle="rgba(45,27,20,.23)";
+  ctx.beginPath();ctx.ellipse(0,5,crouch?29:24,8,0,0,Math.PI*2);ctx.fill();
+
+  if(crouch){
+    ctx.strokeStyle="#365076";ctx.lineWidth=10;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(-10,-25);ctx.lineTo(-22,-8);ctx.lineTo(-8,-3);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(9,-25);ctx.lineTo(22,-9);ctx.lineTo(10,-3);ctx.stroke();
+    rr(-24,-55,48,37,12,"#4388b2","#2c3443",3);
+    drawPlayerHead(4,-65);
+  }else{
+    const swing=moving&&player.onGround?Math.sin(player.step)*8:0;
+    ctx.strokeStyle="#365076";ctx.lineWidth=10;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(-9,-29);ctx.lineTo(-10-swing,-3);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(9,-29);ctx.lineTo(10+swing,-3);ctx.stroke();
+    rr(-23,-72,46,47,13,"#4388b2","#2c3443",3);
+    ctx.strokeStyle="#dfa878";ctx.lineWidth=8;
+    ctx.beginPath();ctx.moveTo(-20,-61);ctx.lineTo(-31,-43);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(20,-61);ctx.lineTo(31,-45);ctx.stroke();
+    drawPlayerHead(0,-88);
+  }
+  ctx.restore();
+}
+
+function drawPlayerHead(x,y){
+  ctx.save();ctx.translate(x,y);
+  ctx.fillStyle="#e0aa78";ctx.strokeStyle="#493027";ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(0,0,18,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle="#573824";
+  ctx.beginPath();ctx.arc(-2,-9,17,Math.PI,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#34251e";
+  if(player.blink>0){
+    ctx.fillRect(-10,-1,7,2);ctx.fillRect(4,-1,7,2);
+  }else{
+    ctx.beginPath();ctx.arc(-6,0,2.3,0,Math.PI*2);ctx.arc(7,0,2.3,0,Math.PI*2);ctx.fill();
+  }
+  ctx.strokeStyle="#803d36";ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(1,8,6,.1,Math.PI-.1);ctx.stroke();
+  ctx.restore();
+}
+
+function drawLene(){
+  const t=lene.throwAnim;
+  const lean=t>0?Math.sin(t*Math.PI)*7:0;
+  ctx.save();ctx.translate(lene.x+lean,lene.y);
+
+  ctx.fillStyle="rgba(45,27,19,.24)";
+  ctx.beginPath();ctx.ellipse(0,5,38,10,0,0,Math.PI*2);ctx.fill();
+
+  ctx.strokeStyle="#d49b72";ctx.lineWidth=14;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(-16,-47);ctx.lineTo(-20,-4);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(16,-47);ctx.lineTo(19,-4);ctx.stroke();
+  ctx.strokeStyle="#753d31";ctx.lineWidth=7;
+  ctx.beginPath();ctx.moveTo(-30,-1);ctx.lineTo(-10,-1);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(9,-1);ctx.lineTo(30,-1);ctx.stroke();
+
+  rr(-36,-79,72,40,8,"#c93335","#552722",4);
+  ctx.strokeStyle="#7f2024";ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(0,-75);ctx.lineTo(0,-43);ctx.stroke();
+
+  rr(-33,-138,66,65,17,"#d6b07b","#56372b",4);
+  ctx.fillStyle="#b88652";
+  ctx.beginPath();ctx.arc(0,-132,12,0,Math.PI);ctx.fill();
+
+  ctx.strokeStyle="#d49b72";ctx.lineWidth=14;
+  ctx.beginPath();ctx.moveTo(27,-121);ctx.lineTo(47,-105);ctx.lineTo(56,-132);ctx.stroke();
+
+  const armAngle=-.25-t*1.65;
+  ctx.save();ctx.translate(-28,-120);ctx.rotate(armAngle);
+  ctx.strokeStyle="#d49b72";ctx.lineWidth=14;
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-38,3);ctx.stroke();
+  ctx.fillStyle="#d49b72";ctx.beginPath();ctx.arc(-40,3,8,0,Math.PI*2);ctx.fill();
+  if(t>.45) drawBag(-54,1,27,.08);
+  ctx.restore();
+
+  ctx.fillStyle="#d7a278";ctx.strokeStyle="#4b3025";ctx.lineWidth=4;
+  ctx.beginPath();ctx.arc(0,-165,31,0,Math.PI*2);ctx.fill();ctx.stroke();
+
+  ctx.fillStyle="#f5f2e8";
+  [[-24,-186,15],[-9,-196,16],[10,-195,16],[25,-183,14],[29,-166,11],[-29,-166,11]]
+    .forEach(h=>{ctx.beginPath();ctx.arc(h[0],h[1],h[2],0,Math.PI*2);ctx.fill();ctx.strokeStyle="#b8b4aa";ctx.lineWidth=1;ctx.stroke()});
+
+  ctx.fillStyle="#39271f";
+  if(lene.blink>0){
+    ctx.fillRect(-17,-166,10,2);ctx.fillRect(7,-166,10,2);
+  }else{
+    ctx.beginPath();ctx.arc(-11,-166,3,0,Math.PI*2);ctx.arc(12,-166,3,0,Math.PI*2);ctx.fill();
+  }
+  ctx.strokeStyle="#6f4c3d";ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(-18,-176);ctx.lineTo(-7,-172);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(7,-172);ctx.lineTo(18,-176);ctx.stroke();
+  ctx.strokeStyle="#9d3f3c";
+  ctx.beginPath();ctx.arc(1,-152,10,Math.PI+.2,Math.PI*2-.2);ctx.stroke();
+
+  rr(-23,-116,46,18,4,"#fff2c7","#56372b",2);
+  ctx.fillStyle="#7b2427";ctx.font="900 9px Verdana";ctx.textAlign="center";
+  ctx.fillText("DONA LENE",0,-103);
+  ctx.restore();
+}
+
+function drawBag(x,y,size,rotation=0){
+  ctx.save();ctx.translate(x,y);ctx.rotate(rotation);
+  const w=size,h=size*.76;
+  rr(-w/2,-h/2,w,h,5,"#f7f2df","#6e5a47",2);
+  ctx.fillStyle="#c43532";ctx.fillRect(-w/2+3,-h/2+4,w-6,Math.max(5,h*.2));
+  ctx.fillStyle="#4b4035";ctx.textAlign="center";
+  ctx.font=`900 ${Math.max(7,size*.18)}px Verdana`;
+  ctx.fillText("FARINHA",0,3);
+  ctx.font=`700 ${Math.max(5,size*.12)}px Verdana`;
+  ctx.fillText("BRANCA",0,h*.30);
+  ctx.restore();
+}
+
+function drawParticles(){
+  particles.forEach(p=>{
+    ctx.globalAlpha=Math.max(0,p.life/p.max);
+    ctx.fillStyle="#fffdf3";
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+  });
+  ctx.globalAlpha=1;
+  popups.forEach(f=>{
+    ctx.globalAlpha=Math.min(1,f.life*2);
+    ctx.fillStyle="#27734b";ctx.strokeStyle="#fff8db";ctx.lineWidth=4;
+    ctx.font="900 30px Verdana";ctx.textAlign="center";
+    ctx.strokeText(f.text,f.x,f.y);ctx.fillText(f.text,f.x,f.y);
+  });
+  ctx.globalAlpha=1;
+}
+
+function draw(){
+  ctx.save();
+  if(shake>0) ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+  drawBackground();
+  drawPlayer();
+  drawLene();
+  bags.forEach(b=>drawBag(b.x,b.y,b.w,b.rotation));
+  drawParticles();
+  ctx.restore();
+}
+
+function loop(now){
+  if(mode!=="playing") return;
+  const dt=Math.min(.033,(now-last)/1000);
+  last=now;
+  update(dt);
+  draw();
+  if(mode==="playing") requestAnimationFrame(loop);
+}
+
+function releaseAll(){
+  state.left=false;state.right=false;state.crouch=false;
+  document.querySelectorAll(".touchBtn").forEach(b=>b.classList.remove("active"));
+}
+
+document.querySelectorAll(".touchBtn").forEach(btn=>{
+  const action=btn.dataset.action;
+  const press=e=>{
+    e.preventDefault();
+    btn.setPointerCapture?.(e.pointerId);
+    btn.classList.add("active");
+    if(action==="jump") jump();
+    else state[action]=true;
+  };
+  const release=e=>{
+    e.preventDefault();
+    btn.classList.remove("active");
+    if(action!=="jump") state[action]=false;
+  };
+  btn.addEventListener("pointerdown",press);
+  btn.addEventListener("pointerup",release);
+  btn.addEventListener("pointercancel",release);
+  btn.addEventListener("lostpointercapture",release);
+});
+
+startBtn.addEventListener("click",()=>{
+  subtitle.textContent="Versão para celular. Dona Lene lança pacotes em três alturas pelo corredor do supermercado. Desvie e marque pontos enquanto os arremessos ficam mais rápidos.";
+  message.textContent="";
+  begin();
+});
+pauseBtn.addEventListener("click",pause);
+fullBtn.addEventListener("click",async()=>{
+  try{
+    if(!document.fullscreenElement) await phoneGame.requestFullscreen();
+    else await document.exitFullscreen();
+  }catch(_){}
+});
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden && mode==="playing") pause();
+});
+window.addEventListener("blur",()=>{
+  releaseAll();
+  if(mode==="playing") pause();
+});
+window.addEventListener("contextmenu",e=>e.preventDefault());
+
+draw();
+})();
+</script>
+</body>
+</html>
